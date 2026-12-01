@@ -139,7 +139,23 @@ class MapManager {
  * A function to retrieve the current location and update the page.
  * It is called once the page has been fully loaded.
  */
-// ... your code here ...
+function updateLocation() {
+    LocationHelper.findLocation((helper) => {
+      document.getElementById("tag-latitude").value = helper.latitude;
+      document.getElementById("tag-longitude").value = helper.longitude;
+      document.getElementById("discovery-latitude").value = helper.latitude;
+      document.getElementById("discovery-longitude").value = helper.longitude;
+
+      const mapManager = new MapManager();
+
+      mapManager.initMap(helper.latitude, helper.longitude);
+
+      mapManager.updateMarkers(helper.latitude, helper.longitude, [{ latitude: 49.01379, longitude: 8.39007, name: "Test" }]);
+
+      document.getElementById("mapView").remove();
+      document.querySelector("#map > span").remove();
+    });
+}
 
 function updateLocation() {
   LocationHelper.findLocation((location) => {

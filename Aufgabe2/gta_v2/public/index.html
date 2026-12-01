@@ -5,7 +5,6 @@
 <html lang="en">
 
 <head>
-    <!-- Leaflet CSS and JavaScript (in this order) -->
     <link rel='stylesheet' href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
         crossorigin=""/>
@@ -38,11 +37,11 @@
                     <legend>Add a new GeoTag</legend>
                     <label>
                         Latitude:
-                        <input id="tag-latitude" type="number" value="49.01379" readonly>
+                        <input id="tag-latitude" type="number" readonly>
                     </label>
                     <label>
                         Longitude:
-                        <input id="tag-longitude" type="number" value="8.390071" readonly>
+                        <input id="tag-longitude" type="number" readonly>
                     </label>
 
                     <label>
@@ -74,8 +73,8 @@
                         <input id="discovery-search" type="text" placeholder="e.g. Berlin">
                     </label>
 
-                    <input id="discovery-latitude" type="hidden" name="latitude" value="49.01379">
-                    <input id="discovery-longitude" type="hidden" name="longitude" value="8.390071">
+                    <input id="discovery-latitude" type="hidden" name="latitude">
+                    <input id="discovery-longitude" type="hidden" name="longitude">
 
                     <input id="discovery-submit" type="submit" value="Search">
                 </fieldset>
@@ -103,10 +102,7 @@
     <footer class="footer">
         <span>(c) 2026 HKA_IWI_VSYS</span>
     </footer>
-    <!-- Load JavaScripts
-        ================================================== -->
-        <!-- Placed at the end of the document so the pages load faster -->
-        <script src="./javascripts/geotagging.js"></script>
+    <script src="./javascripts/geotagging.js"></script>
 </body>
 
 </html>
