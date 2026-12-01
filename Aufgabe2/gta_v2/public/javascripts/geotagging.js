@@ -4,7 +4,7 @@
 
 // This script is executed when the browser loads index.html.
 
-// "console.log" writes to the browser's console. 
+// "console.log" writes to the browser's console.
 // The console window must be opened explicitly in the browser.
 // Try to find this output in the browser...
 console.log("The geoTagging script is going to start...");
@@ -54,8 +54,8 @@ class LocationHelper {
 
    /**
     * Create LocationHelper instance if coordinates are known.
-    * @param {string} latitude 
-    * @param {string} longitude 
+    * @param {string} latitude
+    * @param {string} longitude
     */
    constructor(latitude, longitude) {
        this.#latitude = (parseFloat(latitude)).toFixed(5);
@@ -129,7 +129,7 @@ class MapManager {
         for (const tag of tags) {
             L.marker([tag.latitude,tag.longitude])
                 .bindPopup(tag.name)
-                .addTo(this.#markers);  
+                .addTo(this.#markers);
         }
     }
 }
@@ -141,7 +141,25 @@ class MapManager {
  */
 // ... your code here ...
 
+function updateLocation() {
+  LocationHelper.findLocation((location) => {
+    // Update the location information on the page
+    document.getElementById("tag-latitude").setAttribute("value", location.latitude);
+    document.getElementById("tag-longitude").setAttribute("value", location.longitude);
+    document.getElementById("discovery-latitude").setAttribute("value", location.latitude);
+    document.getElementById("discovery-longitude").setAttribute("value", location.longitude);
+
+    // Initialize the map, remove the placeholder and update markers
+    document.querySelectorAll("#map > img, #map > p, #map > span")
+        .forEach((element) => element.remove());
+    const mapManager = new MapManager();
+    mapManager.initMap(location.latitude, location.longitude);
+    mapManager.updateMarkers(location.latitude, location.longitude);
+
+  });
+}
+
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
-    alert("Please change the script 'geotagging.js'");
+  updateLocation();
 });
