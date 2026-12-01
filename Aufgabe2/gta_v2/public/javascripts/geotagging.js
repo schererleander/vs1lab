@@ -157,6 +157,24 @@ function updateLocation() {
     });
 }
 
+function updateLocation() {
+  LocationHelper.findLocation((location) => {
+    // Update the location information on the page
+    document.getElementById("tag-latitude").setAttribute("value", location.latitude);
+    document.getElementById("tag-longitude").setAttribute("value", location.longitude);
+    document.getElementById("discovery-latitude").setAttribute("value", location.latitude);
+    document.getElementById("discovery-longitude").setAttribute("value", location.longitude);
+
+    // Initialize the map, remove the placeholder and update markers
+    document.querySelectorAll("#map > img, #map > p, #map > span")
+        .forEach((element) => element.remove());
+    const mapManager = new MapManager();
+    mapManager.initMap(location.latitude, location.longitude);
+    mapManager.updateMarkers(location.latitude, location.longitude);
+
+  });
+}
+
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
   updateLocation();
