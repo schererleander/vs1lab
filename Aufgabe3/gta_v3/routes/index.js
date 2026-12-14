@@ -14,22 +14,27 @@ const express = require('express');
 const router = express.Router();
 
 /**
- * The module "geotag" exports a class GeoTagStore. 
+ * The module "geotag" exports a class GeoTagStore.
  * It represents geotags.
- * 
+ *
  * TODO: implement the module in the file "../models/geotag.js"
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTag = require('../models/geotag');
 
 /**
- * The module "geotag-store" exports a class GeoTagStore. 
+ * The module "geotag-store" exports a class GeoTagStore.
  * It provides an in-memory store for geotag objects.
- * 
- * TODO: implement the module in the file "../models/geotag-store.js"
  */
 // eslint-disable-next-line no-unused-vars
 const GeoTagStore = require('../models/geotag-store');
+
+const GeoTagExamples = require('../models/geotag-examples');
+
+const store = new GeoTagStore();
+for (const [name, latitude, longitude, hashtag] of GeoTagExamples.tagList) {
+  store.addGeoTag(new GeoTag(name, latitude, longitude, hashtag));
+}
 
 /**
  * Route '/' for HTTP 'GET' requests.
@@ -39,10 +44,8 @@ const GeoTagStore = require('../models/geotag-store');
  *
  * As response, the ejs-template is rendered without geotag objects.
  */
-
-// TODO: extend the following route example if necessary
 router.get('/', (req, res) => {
-  res.render('index', { taglist: [] })
+  res.render('index', { taglist: [], latitude: '', longitude: '' })
 });
 
 /**
@@ -56,11 +59,19 @@ router.get('/', (req, res) => {
  *
  * As response, the ejs-template is rendered with geotag objects.
  * All result objects are located in the proximity of the new geotag.
- * To this end, "GeoTagStore" provides a method to search geotags 
+ * To this end, "GeoTagStore" provides a method to search geotags
  * by radius around a given location.
  */
+const RADIUS = 0.01;
 
-// TODO: ... your code here ...
+router.post('/tagging', (req, res) => {
+  const { name, latitude, longitude, hashtag } = req.body;
+  const tag = new GeoTag(name, latitude, longitude, hashtag);
+  store.addGeoTag(tag);
+
+  const taglist = store.getNearbyGeoTags(tag.latitude, tag.longitude, RADIUS);
+  res.render('index', { taglist, latitude: tag.latitude, longitude: tag.longitude });
+});
 
 /**
  * Route '/discovery' for HTTP 'POST' requests.
@@ -72,12 +83,23 @@ router.get('/', (req, res) => {
  *
  * As response, the ejs-template is rendered with geotag objects.
  * All result objects are located in the proximity of the given coordinates.
- * If a search term is given, the results are further filtered to contain 
- * the term as a part of their names or hashtags. 
- * To this end, "GeoTagStore" provides methods to search geotags 
+ * If a search term is given, the results are further filtered to contain
+ * the term as a part of their names or hashtags.
+ * To this end, "GeoTagStore" provides methods to search geotags
  * by radius and keyword.
  */
+router.post('/discovery', (req, res) => {
+  const latitude = Number(req.body.latitude);
+  const longitude = Number(req.body.longitude);
+  const searchterm = req.body.searchterm;
 
-// TODO: ... your code here ...
+  let taglist;
+  if (searchterm) {
+    taglist = store.searchNearbyGeoTags(latitude, longitude, RADIUS, searchterm);
+  } else {
+    taglist = store.getNearbyGeoTags(latitude, longitude, RADIUS);
+  }
+  res.render('index', { taglist, latitude, longitude });
+});
 
 module.exports = router;
