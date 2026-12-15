@@ -11,8 +11,8 @@ console.log("The geoTagging script is going to start...");
 
 // Here the API used for geolocations is selected
 // The following declaration is a 'mockup' that always works and returns a fixed position.
-var GEOLOCATION_API = {
-    getCurrentPosition: function(onsuccess) {
+const GEOLOCATION_API = {
+    getCurrentPosition(onsuccess) {
         onsuccess({
             "coords": {
                 "latitude": 49.013790,
@@ -30,7 +30,7 @@ var GEOLOCATION_API = {
 
 // This is the real API.
 // If there are problems with it, comment out the line.
-GEOLOCATION_API = navigator.geolocation;
+//GEOLOCATION_API = navigator.geolocation;
 
 /**
   * A class to help using the HTML5 Geolocation API.
@@ -81,7 +81,7 @@ class LocationHelper {
         // These callbacks are given as arrow function expressions.
         geoLocationApi.getCurrentPosition((location) => {
             // Create and initialize LocationHelper object.
-            let helper = new LocationHelper(location.coords.latitude, location.coords.longitude);
+            const helper = new LocationHelper(location.coords.latitude, location.coords.longitude);
             // Pass the locationHelper object to the callback.
             callback(helper);
         }, (error) => {
@@ -107,10 +107,10 @@ class MapManager {
     initMap(latitude, longitude, zoom = 18) {
         // set up dynamic Leaflet map
         this.#map = L.map('map').setView([latitude, longitude], zoom);
-        var mapLink = '<a href="http://openstreetmap.org">OpenStreetMap</a>';
+        const mapLink = '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
         L.tileLayer(
-            'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; ' + mapLink + ' Contributors'}).addTo(this.#map);
+            'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: `&copy; ${mapLink} Contributors`}).addTo(this.#map);
         this.#markers = L.layerGroup().addTo(this.#map);
     }
 
@@ -139,9 +139,29 @@ class MapManager {
  * A function to retrieve the current location and update the page.
  * It is called once the page has been fully loaded.
  */
-// ... your code here ...
+function updateLocation() {
+    LocationHelper.findLocation((helper) => {
+        const lat = helper.latitude;
+        const lon = helper.longitude;
+
+        document.getElementById("tag-latitude").value = lat;
+        document.getElementById("tag-longitude").value = lon;
+
+        document.getElementById("discovery-latitude").value = lat;
+        document.getElementById("discovery-longitude").value = lon;
+
+        const mapManager = new MapManager();
+        mapManager.initMap(lat, lon);
+        mapManager.updateMarkers(lat, lon);
+
+        const mapImg = document.querySelector("#map img");
+        const mapCaption = document.querySelector("map p");
+        if (mapImg) mapImg.remove();
+        if (mapCaption) mapCaption.remove();
+    });
+}
 
 // Wait for the page to fully load its DOM content, then call updateLocation
 document.addEventListener("DOMContentLoaded", () => {
-    alert("Please change the script 'geotagging.js'");
+    updateLocation();
 });
