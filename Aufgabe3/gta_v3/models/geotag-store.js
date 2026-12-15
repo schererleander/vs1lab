@@ -25,8 +25,57 @@
  */
 class InMemoryGeoTagStore{
 
-    // TODO: ... your code here ...
+    #geotags = [];
 
+    addGeoTag(geotag) {
+        this.#geotags.push(geotag);
+    }
+
+    removeGeoTag(name) {
+        this.#geotags = this.#geotags.filter(tag => tag.name !== name);
+    }
+
+    getNearbyGeoTags(latitude, longitude, radius = 10) {
+        const lat = parseFloat(latitude);
+        const lon = parseFloat(longitude);
+        const rad = parseFloat(radius);
+
+        if (isNaN(lat) || isNaN(lon)) {
+            return [...this.#geotags];  
+        }
+
+        return this.#geotags.filter(tag => {
+            const dist = this.#calculateDistance(lat, lon, parseFloat(tag.latitude), parseFloat(tag.longitude));
+            return dist <= rad;
+        });
+    }
+
+    searchNearbyGeoTags(latitude, longitude, radius = 10, keyword = "") {
+        const nearby = this.getNearbyGeoTags(latitude, longitude, radius);
+
+        if (!keyword || keyword.trim() === "") {
+            return nearby;
+        }
+
+        const lowerKeyword = keyword.toLocaleLowerCase();
+        return nearby.filter(tag =>
+            (tag.name && tag.name.toLocaleLowerCase().includes(lowerKeyword)) ||
+            (tag.hashtag && tag.hashtag.toLocaleLowerCase().includes(lowerKeyword))
+        );
+    }
+
+    // Haversine-Formel zur Berechnung der Distanz in Kilometern
+    #calculateDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371; // Erdradius in km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
 }
 
 module.exports = InMemoryGeoTagStore
